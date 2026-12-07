@@ -118,33 +118,6 @@ GO
     select @gameID as gameID, @message as message;
 */
 
--- Update: enter final scores and set the winner (NULL on a tie)
-create or alter procedure procUpdateGameScores
-(
-    @gameID int,
-    @homeTeamScore int,
-    @awayTeamScore int
-)
-AS
-BEGIN
-    set nocount on;
-
-    update Game
-    set HomeScore = @homeTeamScore,
-        AwayScore = @awayTeamScore,
-        WinnerTeamID = case
-                           when @homeTeamScore > @awayTeamScore then HomeTeamID
-                           when @awayTeamScore > @homeTeamScore then AwayTeamID
-                           else NULL
-                       end
-    where GameID = @gameID;
-END;
-GO
-/*
-    execute procUpdateGameScores @gameID = 674, @homeTeamScore = 28, @awayTeamScore = 21;
-    select * from Game where GameID = 674;
-*/
-
 -- Delete: remove a team from a user's favorites
 create or alter procedure procRemoveFavoriteTeam
 (
@@ -205,17 +178,12 @@ BEGIN
     declare @seasonStart date = datefromparts(@seasonYear, 7, 1);
 
     select G.GameID, G.GameDate, G.GameTime,
-           case when G.HomeTeamID = @teamID then 'Home' else 'Away' end as HomeOrAway,
-           O.UniversityName as Opponent,
-           S.StadiumName, S.StadiumCity, S.StadiumState,
+           case when G.HomeTeamID = @teamID then 'Home' else 'Away' end as HomeAway,
+           O.TeamName as OpponentTeam,
+           O.UniversityName as OpponentUniversity,
            case when G.HomeTeamID = @teamID then G.HomeScore else G.AwayScore end as TeamScore,
            case when G.HomeTeamID = @teamID then G.AwayScore else G.HomeScore end as OpponentScore,
-           case
-               when G.HomeScore is null or G.AwayScore is null then NULL
-               when G.WinnerTeamID = @teamID then 'W'
-               when G.WinnerTeamID is null then 'T'
-               else 'L'
-           end as Result
+           S.StadiumName, S.StadiumCity, S.StadiumState
     from Game as G
     inner join Team as O
         on O.TeamID = case when G.HomeTeamID = @teamID then G.AwayTeamID else G.HomeTeamID end
@@ -241,10 +209,11 @@ BEGIN
     set nocount on;
 
     select G.GameID, G.GameDate, G.GameTime,
-           H.UniversityName as HomeTeam, G.HomeScore,
-           A.UniversityName as AwayTeam, G.AwayScore,
+           H.TeamName as HomeTeam, H.UniversityName as HomeUniversity, G.HomeScore,
+           A.TeamName as AwayTeam, A.UniversityName as AwayUniversity, G.AwayScore,
            W.UniversityName as Winner,
-           S.StadiumName
+           abs(G.HomeScore - G.AwayScore) as WinningMargin,
+           S.StadiumName, S.StadiumCity, S.StadiumState
     from Game as G
     inner join Team as H on G.HomeTeamID = H.TeamID
     inner join Team as A on G.AwayTeamID = A.TeamID
