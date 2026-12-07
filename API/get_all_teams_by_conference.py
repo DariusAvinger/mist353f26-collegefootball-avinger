@@ -1,3 +1,3 @@
-def get_all_teams_by_conference(conference:str): 
+import pymssql 
 
-    connection
+from get_db_connection import get_db_connection 
