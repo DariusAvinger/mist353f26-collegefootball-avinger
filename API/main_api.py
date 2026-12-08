@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from get_all_teams_by_conference import get_all_teams_by_conference
 from register_user import register_user
 from authenticate_user import authenticate_user
@@ -11,6 +12,14 @@ from get_game_results import get_game_results
 from get_team_schedule import get_team_schedule
 
 app = FastAPI()
+
+# Allow the Vite dev server (the UI on localhost:5173) to call this API from the browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/get_all_teams_by_conference")
 def get_teams_by_conference_endpoint(conference:str = None):

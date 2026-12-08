@@ -220,3 +220,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .env
+UI/UISkills
+Data/PopulatingTables
+UI/node_modules
+UI/dist

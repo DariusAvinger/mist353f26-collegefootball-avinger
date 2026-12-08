@@ -14,6 +14,9 @@ def authenticate_user(app_user_email:str, app_user_password:str):
         cursor.close()
         connection.close()
 
+    if user is None:
+        return None  # email and password don't match
+
     #Convert the user to a dictionary (the password is never returned)
     return {
         "AppUserID": user["AppUserID"],

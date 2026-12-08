@@ -25,7 +25,8 @@ GO
     execute procGetWeeklyPredictionResults;
 */
 
--- All teams in one conference (leave @ConferenceName empty for every team)
+-- All teams in one conference (leave @ConferenceName empty for every team).
+-- Returns TeamID and the home stadium so the UI can follow teams and schedule games.
 create or alter procedure procGetAllTeamsByConference
 (
     @ConferenceName nvarchar(50) = NULL
@@ -34,11 +35,13 @@ AS
 BEGIN
     set nocount on;
 
-    select ConferenceName, UniversityName, TeamName
+    select T.TeamID, C.ConferenceName, T.UniversityName, T.TeamName,
+           T.StadiumID, S.StadiumName, S.StadiumCity, S.StadiumState
     from Conference as C
     inner join Team as T on T.ConferenceID = C.ConferenceID
-    where ConferenceName = IsNull(@ConferenceName, ConferenceName)
-    order by ConferenceName, UniversityName;
+    inner join Stadium as S on T.StadiumID = S.StadiumID
+    where C.ConferenceName = IsNull(@ConferenceName, C.ConferenceName)
+    order by C.ConferenceName, T.UniversityName;
 END;
 GO
 /*
